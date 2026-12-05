@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bip, la mascotte</title>
+  <style>
+    :root {
+      --fond: #fff7ec;
+      --carte: #ffffff;
+      --texte: #2a2140;
+      --texte-doux: #6b6385;
+      --bordure: #eadff8;
+      --bulle: #2a2140;
+      --bulle-texte: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fond: #17132a;
+        --carte: #241e3d;
+        --texte: #f5f1ff;
+        --texte-doux: #b3a9d4;
+        --bordure: #3a3160;
+        --bulle: #f5f1ff;
+        --bulle-texte: #2a2140;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--fond);
+      color: var(--texte);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 32px 16px 48px; }
+    h1 { margin: 0; font-size: 40px; font-weight: 900; letter-spacing: -1px; }
+    .intro { margin: 8px 0 28px; color: var(--texte-doux); font-size: 17px; line-height: 1.5; max-width: 560px; }
+
+    .grille { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 560px) { .grille { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 880px) { .grille { grid-template-columns: 1fr 1fr 1fr; } }
+
+    .carte {
+      background: var(--carte);
+      border: 2px solid var(--bordure);
+      border-radius: 24px;
+      padding: 20px 16px 18px;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .bulle {
+      position: relative;
+      background: var(--bulle); color: var(--bulle-texte);
+      padding: 10px 14px; border-radius: 16px;
+      font-weight: 700; font-size: 15px; text-align: center; line-height: 1.35;
+    }
+    .bulle::after {
+      content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -8px;
+      border: 8px solid transparent; border-bottom: 0; border-top-color: var(--bulle);
+    }
+    .carte svg { width: 170px; height: auto; display: block; }
+    .nom { font-weight: 800; font-size: 18px; margin-top: 2px; }
+    .quand { color: var(--texte-doux); font-size: 14px; text-align: center; }
+
+    /* --- Animations --- */
+    .bip { animation: flotte 3s ease-in-out infinite; transform-origin: 100px 230px; }
+    @keyframes flotte { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .antenne { animation: clignote 1.6s steps(1) infinite; }
+    @keyframes clignote { 0%,70% { opacity: 1; } 71%,100% { opacity: .35; } }
+    .yeux-clignent { animation: cligne 4s infinite; transform-origin: 100px 88px; }
+    @keyframes cligne { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+    .zzz { animation: monte 2.4s ease-in infinite; }
+    .zzz:nth-child(2) { animation-delay: .8s; }
+    .zzz:nth-child(3) { animation-delay: 1.6s; }
+    @keyframes monte { 0% { opacity: 0; transform: translate(0,0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px,-22px); } }
+    .confetti rect, .confetti circle { animation: scintille 1.2s ease-in-out infinite; }
+    .confetti :nth-child(2n) { animation-delay: .4s; }
+    .confetti :nth-child(3n) { animation-delay: .8s; }
+    @keyframes scintille { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+    .glitch { animation: glitch .5s steps(2) infinite; }
+    @keyframes glitch { 0% { transform: translateX(0); } 50% { transform: translateX(2px); } }
+    .agite { animation: agite .6s ease-in-out infinite; transform-origin: 140px 160px; }
+    @keyframes agite { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-14deg); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Bip</h1>
+  <p class="intro">Le robot qui a choisi ton nombre secret et qui est persuadé d'être plus malin que toi.
+    Son visage est un écran : ses expressions changent selon la manière dont tu joues.</p>
+  <div class="grille" id="grille"></div>
+</main>
+
+<script>
+/*
+ * Bip est dessiné en SVG (une image décrite par du code).
+ * Le corps est le même pour toutes les expressions ; seuls changent
+ * le contenu de l'écran (yeux, bouche), les bras et les décorations.
+ */
+const C = {
+  corps: "#6c3cf0",     // violet du jeu
+  ombre: "#5427d6",
+  ecran: "#1b1535",
+  oeil: "#4ff0ff",      // cyan lumineux
+  rose: "#ff4f8b",
+  orange: "#ff9f1c",
+};
+
+/* Bras : un trait arrondi + une main. "pose" = bas, haut, ou agite (salue). */
+function bras(pose) {
+  const main = (x, y) => `<circle cx="${x}" cy="${y}" r="9" fill="${C.ombre}"/>`;
+  const trait = (x1, y1, x2, y2) =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.corps}" stroke-width="12" stroke-linecap="round"/>`;
+  const gauche = pose === "haut" ? trait(62, 160, 34, 128) + main(34, 128)
+                                 : trait(62, 160, 44, 192) + main(44, 192);
+  let droit;
+  if (pose === "haut") droit = trait(138, 160, 166, 128) + main(166, 128);
+  else if (pose === "agite") droit = `<g class="agite">${trait(138, 160, 166, 134) + main(166, 134)}</g>`;
+  else droit = trait(138, 160, 156, 192) + main(156, 192);
+  return gauche + droit;
+}
+
+/* Le corps complet, avec un "écran" à remplir. */
+function bip(ecran, pose = "bas", deco = "") {
+  return `
+  <svg viewBox="0 0 200 240" role="img">
+    <defs>
+      <filter id="lueur" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="2.2" result="flou"/>
+        <feMerge><feMergeNode in="flou"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <ellipse cx="100" cy="230" rx="52" ry="7" fill="#000" opacity=".12"/>
+    <g class="bip">
+      ${bras(pose)}
+      <!-- pieds -->
+      <rect x="70" y="204" width="24" height="16" rx="8" fill="${C.ombre}"/>
+      <rect x="106" y="204" width="24" height="16" rx="8" fill="${C.ombre}"/>
+      <!-- corps + bouton -->
+      <rect x="60" y="144" width="80" height="66" rx="24" fill="${C.corps}"/>
+      <circle cx="100" cy="176" r="11" fill="${C.orange}"/>
+      <circle cx="96" cy="172" r="3" fill="#fff" opacity=".6"/>
+      <!-- cou -->
+      <rect x="88" y="136" width="24" height="12" rx="4" fill="${C.ombre}"/>
+      <!-- antenne -->
+      <line x1="100" y1="42" x2="100" y2="20" stroke="${C.ombre}" stroke-width="5" stroke-linecap="round"/>
+      <circle class="antenne" cx="100" cy="15" r="8" fill="${C.rose}"/>
+      <!-- oreilles -->
+      <rect x="24" y="76" width="14" height="30" rx="6" fill="${C.ombre}"/>
+      <rect x="162" y="76" width="14" height="30" rx="6" fill="${C.ombre}"/>
+      <!-- tête + écran -->
+      <rect x="34" y="40" width="132" height="100" rx="34" fill="${C.corps}"/>
+      <rect x="48" y="54" width="104" height="72" rx="22" fill="${C.ecran}"/>
+      <rect x="58" y="60" width="40" height="6" rx="3" fill="#fff" opacity=".08"/>
+      <g filter="url(#lueur)" fill="${C.oeil}" stroke="${C.oeil}" stroke-linecap="round" stroke-linejoin="round">
+        ${ecran}
+      </g>
+    </g>
+    ${deco}
+  </svg>`;
+}
+
+/* Les expressions : ce qui s'affiche sur l'écran de Bip. */
+const EXPRESSIONS = [
+  {
+    nom: "Réfléchit",
+    quand: "Début de partie · « J'ai choisi un nombre… »",
+    phrase: "J'ai choisi mon nombre. Bonne chance, tu en auras besoin.",
+    svg: bip(`
+      <g class="yeux-clignent">
+        <ellipse cx="84" cy="84" rx="8" ry="12" stroke="none"/>
+        <ellipse cx="120" cy="84" rx="8" ry="12" stroke="none"/>
+      </g>
+      <path d="M88 110 q6 -5 12 0 t12 0" fill="none" stroke-width="3.5"/>`,
+      "agite",
+      `<text x="160" y="40" font-size="30" font-weight="900" fill="${C.rose}" font-family="system-ui">?</text>`),
+  },
+  {
+    nom: "Moqueur",
+    quand: "Essai très loin du nombre",
+    phrase: "950 ? Tu vises la Lune ou quoi ?",
+    svg: bip(`
+      <rect x="74" y="84" width="20" height="6" rx="3" stroke="none"/>
+      <path d="M108 88 q10 -12 20 0" fill="none" stroke-width="5"/>
+      <path d="M84 108 q16 10 32 -4" fill="none" stroke-width="4"/>`),
+  },
+  {
+    nom: "Bug",
+    quand: "Coup illogique · « Je t'ai dit TROP GRAND »",
+    phrase: "ERREUR 404 : logique introuvable.",
+    svg: bip(`
+      <g class="glitch">
+        <path d="M74 78 l16 16 M90 78 l-16 16" fill="none" stroke-width="5"/>
+        <path d="M110 78 l16 16 M126 78 l-16 16" fill="none" stroke-width="5"/>
+        <path d="M80 112 l6 -5 l6 5 l6 -5 l6 5 l6 -5 l6 5" fill="none" stroke-width="3.5"/>
+      </g>`),
+  },
+  {
+    nom: "S'ennuie",
+    quand: "La partie dure trop longtemps",
+    phrase: "Réveille-moi quand tu auras trouvé…",
+    svg: bip(`
+      <path d="M74 90 q9 6 18 0" fill="none" stroke-width="4.5"/>
+      <path d="M108 90 q9 6 18 0" fill="none" stroke-width="4.5"/>
+      <ellipse cx="100" cy="110" rx="5" ry="6" fill="none" stroke-width="3.5"/>`,
+      "bas",
+      `<g font-family="system-ui" font-weight="900" fill="${C.rose}">
+         <text class="zzz" x="152" y="44" font-size="16">z</text>
+         <text class="zzz" x="160" y="36" font-size="20">z</text>
+         <text class="zzz" x="170" y="26" font-size="24">Z</text>
+       </g>`),
+  },
+  {
+    nom: "Soupçonneux",
+    quand: "Victoire en très peu d'essais",
+    phrase: "Trouvé en 2 essais ? Tu as triché. Avoue.",
+    svg: bip(`
+      <path d="M70 72 l24 6" fill="none" stroke-width="4"/>
+      <rect x="74" y="86" width="20" height="7" rx="3.5" stroke="none"/>
+      <path d="M106 70 l22 -4" fill="none" stroke-width="4"/>
+      <ellipse cx="117" cy="88" rx="8" ry="11" stroke="none"/>
+      <path d="M90 112 l22 -3" fill="none" stroke-width="4"/>`),
+  },
+  {
+    nom: "Fait la fête",
+    quand: "Victoire · nouveau record",
+    phrase: "Bon… OK. Bien joué. Ne t'habitue pas.",
+    svg: bip(`
+      <path d="M74 92 l9 -10 l9 10" fill="none" stroke-width="5"/>
+      <path d="M108 92 l9 -10 l9 10" fill="none" stroke-width="5"/>
+      <path d="M82 104 h36 q0 14 -18 14 q-18 0 -18 -14 z" stroke-width="2"/>`,
+      "haut",
+      `<g class="confetti">
+         <rect x="20" y="40" width="8" height="8" rx="2" fill="${C.rose}" transform="rotate(20 24 44)"/>
+         <circle cx="178" cy="60" r="5" fill="${C.orange}"/>
+         <rect x="172" y="170" width="8" height="8" rx="2" fill="#4ff0ff" transform="rotate(-15 176 174)"/>
+         <circle cx="22" cy="168" r="5" fill="#4ff0ff"/>
+         <rect x="150" y="18" width="7" height="7" rx="2" fill="${C.orange}" transform="rotate(35 153 21)"/>
+         <circle cx="44" cy="20" r="4" fill="${C.rose}"/>
+       </g>`),
+  },
+];
+
+document.getElementById("grille").innerHTML = EXPRESSIONS.map((e) => `
+  <div class="carte">
+    <div class="bulle">${e.phrase}</div>
+    ${e.svg}
+    <div class="nom">${e.nom}</div>
+    <div class="quand">${e.quand}</div>
+  </div>`).join("");
+</script>
+</body>
+</html>
