@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bip, propositions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --violet: #6c3cf0;
+      --violet-fonce: #5427d6;
+      --violet-clair: #f1ecff;
+      --cyan: #22b8e0;
+      --orange: #ff9f1c;
+      --rose: #ff4f8b;
+      --vert: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #eceaf1;
+      color: #1d1b2c;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 1600px; margin: 0 auto; padding: 32px 16px 48px; }
+    h1 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -1px; }
+    .intro { margin: 8px 0 24px; color: #5f5a74; font-size: 16px; line-height: 1.5; max-width: 640px; }
+
+    .style-bloc { margin-bottom: 36px; }
+    .style-bloc h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.5px; }
+    .style-bloc .desc { margin: 4px 0 14px; color: #5f5a74; max-width: 680px; line-height: 1.5; }
+    /* Les téléphones défilent horizontalement à l'intérieur de la rangée */
+    .rangee { display: flex; gap: 18px; overflow-x: auto; padding: 6px 2px 16px; scroll-snap-type: x mandatory; }
+    .tel-bloc { flex: 0 0 auto; scroll-snap-align: start; }
+    .tel-nom { font-size: 13px; font-weight: 700; color: #5f5a74; margin: 0 0 8px 6px; text-transform: uppercase; letter-spacing: .06em; }
+    .tel {
+      width: 280px; height: 590px;
+      background: #fff;
+      border-radius: 38px;
+      border: 7px solid #17151f;
+      overflow: hidden;
+      position: relative;
+      display: flex; flex-direction: column;
+      box-shadow: 0 14px 34px rgba(30, 20, 60, .16);
+    }
+    .tel::before { /* encoche */
+      content: ""; position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+      width: 70px; height: 18px; border-radius: 10px; background: #17151f; z-index: 5;
+    }
+    .tel .contenu { flex: 1; display: flex; flex-direction: column; padding: 38px 18px 18px; min-height: 0; }
+    svg.bip-svg { display: block; }
+    .bip { animation: flotte 3s ease-in-out infinite; }
+    @keyframes flotte { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .antenne { animation: clignote 1.6s steps(1) infinite; }
+    @keyframes clignote { 0%,70% { opacity: 1; } 71%,100% { opacity: .35; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+    .ligne { display: flex; align-items: center; justify-content: space-between; }
+    .icone { width: 20px; height: 20px; display: inline-block; vertical-align: middle; }
+    .grow { flex: 1; }
+
+    /* ============ STYLE A : ÉPURÉ ============ */
+    .A { font-family: Inter, system-ui, sans-serif; color: #111827; }
+    .A .muted { color: #6b7280; }
+    .A .pill { font-size: 12px; font-weight: 600; padding: 5px 10px; border: 1px solid #e5e7eb; border-radius: 999px; color: #374151; }
+    .A .logo { font-weight: 800; font-size: 20px; letter-spacing: -.5px; }
+    .A .titre { font-size: 26px; font-weight: 800; letter-spacing: -.8px; line-height: 1.15; margin: 0; }
+    .A .choix { border: 1px solid #e5e7eb; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+    .A .choix.actif { border: 2px solid var(--violet); background: #faf8ff; padding: 13px 15px; }
+    .A .choix b { display: block; font-size: 16px; }
+    .A .choix span { font-size: 13px; color: #6b7280; }
+    .A .fleche { margin-left: auto; color: #9ca3af; }
+    .A .btn { display: block; text-align: center; padding: 15px; border-radius: 14px; font-weight: 700; font-size: 16px; }
+    .A .btn-p { background: #111827; color: #fff; }
+    .A .btn-v { background: var(--violet); color: #fff; }
+    .A .btn-s { border: 1px solid #e5e7eb; color: #111827; }
+    .A .clavier { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .A .touche { background: #f3f4f6; border-radius: 12px; text-align: center; padding: 11px 0; font-size: 19px; font-weight: 600; }
+    .A .touche.ok { background: var(--violet); color: #fff; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+    .A .gros-nombre { font-size: 52px; font-weight: 800; letter-spacing: -2px; text-align: center; line-height: 1; }
+    .A .indice { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 15px; color: var(--violet); }
+    .A .historique { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+    .A .h { font-size: 12px; font-weight: 600; color: #6b7280; border: 1px solid #e5e7eb; border-radius: 8px; padding: 3px 7px; }
+    .A .bulle { font-size: 13px; color: #374151; background: #f3f4f6; border-radius: 12px 12px 12px 4px; padding: 8px 11px; line-height: 1.35; }
+    .A .stat { flex: 1; border: 1px solid #e5e7eb; border-radius: 14px; padding: 10px; text-align: center; }
+    .A .stat b { display: block; font-size: 20px; }
+    .A .stat span { font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; }
+
+    /* ============ STYLE B : LUDIQUE PREMIUM ============ */
+    .B { font-family: Nunito, system-ui, sans-serif; color: #3c3c3c; }
+    .B .muted { color: #8a8a8a; }
+    .B .logo { font-weight: 900; font-size: 24px; color: var(--violet); }
+    .B .pill { font-weight: 800; font-size: 12px; padding: 5px 10px; border: 2px solid #e5e5e5; border-radius: 12px; color: #777; }
+    .B .titre { font-size: 24px; font-weight: 900; margin: 0; color: #3c3c3c; text-align: center; }
+    .B .btn { display: block; text-align: center; padding: 13px; border-radius: 16px; font-weight: 900; font-size: 16px; text-transform: uppercase; letter-spacing: .04em; }
+    .B .btn-v { background: var(--violet); color: #fff; box-shadow: 0 4px 0 var(--violet-fonce); }
+    .B .btn-c { background: #1cb0f6; color: #fff; box-shadow: 0 4px 0 #1899d6; }
+    .B .btn-s { background: #fff; color: var(--violet); border: 2px solid #e5e5e5; box-shadow: 0 4px 0 #e5e5e5; }
+    .B .carte { border: 2px solid #e5e5e5; border-radius: 18px; box-shadow: 0 4px 0 #e5e5e5; padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
+    .B .carte.actif { border-color: #c7b5ff; background: #f6f2ff; box-shadow: 0 4px 0 #c7b5ff; }
+    .B .carte b { display: block; font-size: 17px; font-weight: 900; }
+    .B .carte span { font-size: 13px; color: #8a8a8a; font-weight: 700; }
+    .B .medaille { width: 42px; height: 42px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; font-size: 15px; flex-shrink: 0; }
+    .B .bulle { position: relative; border: 2px solid #e5e5e5; border-radius: 16px; padding: 9px 12px; font-weight: 800; font-size: 14px; line-height: 1.3; }
+    .B .indice { border-radius: 16px; padding: 12px; text-align: center; font-weight: 900; font-size: 20px; }
+    .B .champ { border: 2px solid #e5e5e5; border-radius: 16px; padding: 12px; text-align: center; font-size: 30px; font-weight: 900; background: #f7f7f7; }
+    .B .progres { height: 14px; border-radius: 999px; background: #e5e5e5; overflow: hidden; }
+    .B .progres i { display: block; height: 100%; background: var(--orange); border-radius: 999px; }
+    .B .h { font-size: 13px; font-weight: 900; color: #777; background: #f2f2f2; border-radius: 10px; padding: 4px 9px; }
+    .B .score-bloc { flex: 1; text-align: center; border: 2px solid #e5e5e5; border-radius: 16px; padding: 8px; }
+    .B .score-bloc b { font-size: 26px; font-weight: 900; display: block; line-height: 1.1; }
+
+    /* ============ STYLE C : MODERNE (bandeau + cartes) ============ */
+    .C { font-family: Inter, system-ui, sans-serif; color: #1d1b2c; }
+    .C .contenu { padding: 0; }
+    .C .bandeau {
+      background: linear-gradient(160deg, #7b4dff 0%, #5a2be0 100%);
+      color: #fff; padding: 38px 18px 34px; position: relative;
+    }
+    .C .bandeau .muted { color: rgba(255,255,255,.75); }
+    .C .feuille {
+      flex: 1; background: #fff; margin-top: -20px; border-radius: 24px 24px 0 0;
+      padding: 18px; display: flex; flex-direction: column; gap: 12px; position: relative; min-height: 0;
+    }
+    /* Bip est violet : sur le bandeau violet, on lui met un fond blanc */
+    .C .bandeau svg.bip-svg { background: #fff; border-radius: 28%; padding: 6px 4px 0; flex-shrink: 0; }
+    .C .logo { font-weight: 800; font-size: 20px; }
+    .C .pill-b { font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.18); }
+    .C .titre { font-size: 22px; font-weight: 800; letter-spacing: -.5px; margin: 0; }
+    .C .carte { border-radius: 18px; padding: 14px; box-shadow: 0 6px 20px rgba(40, 20, 90, .08); border: 1px solid #f0edf7; display: flex; align-items: center; gap: 12px; }
+    .C .carte b { display: block; font-size: 16px; }
+    .C .carte span { font-size: 13px; color: #6f6a85; }
+    .C .carte.actif { border: 2px solid var(--violet); padding: 13px; }
+    .C .pastille { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 800; }
+    .C .btn { display: block; text-align: center; padding: 15px; border-radius: 16px; font-weight: 700; font-size: 16px; }
+    .C .btn-v { background: var(--violet); color: #fff; box-shadow: 0 8px 18px rgba(108, 60, 240, .35); }
+    .C .btn-s { background: var(--violet-clair); color: var(--violet); }
+    .C .segment { display: flex; background: #f3f1f8; border-radius: 12px; padding: 4px; font-size: 13px; font-weight: 600; }
+    .C .segment div { flex: 1; text-align: center; padding: 7px 0; border-radius: 9px; color: #6f6a85; }
+    .C .segment .on { background: #fff; color: #1d1b2c; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    .C .clavier { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; }
+    .C .touche { text-align: center; padding: 8px 0; font-size: 21px; font-weight: 600; border-radius: 14px; }
+    .C .touche.ok { background: var(--violet); color: #fff; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+    .C .bulle-b { background: #fff; color: #1d1b2c; border-radius: 14px 14px 14px 4px; padding: 8px 11px; font-size: 13px; font-weight: 600; line-height: 1.3; }
+    .C .afficheur { display: flex; align-items: center; justify-content: space-between; border-radius: 18px; background: #f6f4fb; padding: 12px 16px; }
+    .C .afficheur .n { font-size: 34px; font-weight: 800; letter-spacing: -1px; }
+    .C .tag { font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 999px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Bip : 3 styles d'interface</h1>
+  <p class="intro">Fond blanc partout. Chaque style montre les 5 écrans de l'app. Fais défiler chaque rangée vers la droite sur téléphone.
+    Tu peux aussi mélanger : par exemple l'accueil du style C avec l'écran de jeu du style A.</p>
+  <div id="styles"></div>
+</main>
+
+<script>
+/* ---------- Bip (même dessin que la page mascotte) ---------- */
+let compteurId = 0;
+function bip(expr = "neutre", largeur = 100, brasHaut = false) {
+  const id = "l" + (compteurId++);
+  const P = { corps: "#6c3cf0", ombre: "#5427d6", ecran: "#1b1535", oeil: "#4ff0ff", antenne: "#ff4f8b", bouton: "#ff9f1c" };
+  const trait = (x1, y1, x2, y2) =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${P.corps}" stroke-width="12" stroke-linecap="round"/>` +
+    `<circle cx="${x2}" cy="${y2}" r="9" fill="${P.ombre}"/>`;
+  const bras = brasHaut ? trait(62,160,34,128) + trait(138,160,166,128) : trait(62,160,44,192) + trait(138,160,156,192);
+  const ecrans = {
+    neutre: `<ellipse cx="84" cy="86" rx="8" ry="12" stroke="none"/><ellipse cx="116" cy="86" rx="8" ry="12" stroke="none"/>
+             <path d="M90 108 q10 7 20 0" fill="none" stroke-width="4"/>`,
+    moqueur: `<rect x="74" y="84" width="20" height="6" rx="3" stroke="none"/><path d="M108 88 q10 -12 20 0" fill="none" stroke-width="5"/>
+              <path d="M84 108 q16 10 32 -4" fill="none" stroke-width="4"/>`,
+    fete: `<path d="M74 92 l9 -10 l9 10" fill="none" stroke-width="5"/><path d="M108 92 l9 -10 l9 10" fill="none" stroke-width="5"/>
+           <path d="M82 104 h36 q0 14 -18 14 q-18 0 -18 -14 z" stroke-width="2"/>`,
+    cache: `<path d="M70 86 h60" fill="none" stroke-width="5"/><path d="M74 96 h52" fill="none" stroke-width="3" opacity=".5"/>
+            <circle cx="100" cy="112" r="4" stroke="none"/>`,
+  };
+  return `<svg class="bip-svg" viewBox="0 0 200 240" width="${largeur}" role="img" aria-label="Bip">
+    <defs><filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="f"/>
+      <feMerge><feMergeNode in="f"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <ellipse cx="100" cy="230" rx="50" ry="7" fill="#000" opacity=".1"/>
+    <g class="bip">${bras}
+      <rect x="70" y="204" width="24" height="16" rx="8" fill="${P.ombre}"/><rect x="106" y="204" width="24" height="16" rx="8" fill="${P.ombre}"/>
+      <rect x="60" y="144" width="80" height="66" rx="24" fill="${P.corps}"/><circle cx="100" cy="176" r="11" fill="${P.bouton}"/>
+      <rect x="88" y="136" width="24" height="12" rx="4" fill="${P.ombre}"/>
+      <line x1="100" y1="42" x2="100" y2="20" stroke="${P.ombre}" stroke-width="5" stroke-linecap="round"/>
+      <circle class="antenne" cx="100" cy="15" r="8" fill="${P.antenne}"/>
+      <rect x="24" y="76" width="14" height="30" rx="6" fill="${P.ombre}"/><rect x="162" y="76" width="14" height="30" rx="6" fill="${P.ombre}"/>
+      <rect x="34" y="40" width="132" height="100" rx="34" fill="${P.corps}"/><rect x="48" y="54" width="104" height="72" rx="22" fill="${P.ecran}"/>
+      <g filter="url(#${id})" fill="${P.oeil}" stroke="${P.oeil}" stroke-linecap="round" stroke-linejoin="round">${ecrans[expr]}</g>
+    </g></svg>`;
+}
+
+/* ---------- Petites icônes ---------- */
+const I = {
+  retour: `<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+  suite: `<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>`,
+  son: `<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg>`,
+  haut: `<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`,
+  ok: `<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>`,
+  effacer: `<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-5 5M12 9l5 5"/></svg>`,
+  robot: `<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 7V3"/><circle cx="9" cy="13" r="1.3" fill="currentColor"/><circle cx="15" cy="13" r="1.3" fill="currentColor"/></svg>`,
+  amis: `<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5.5"/></svg>`,
+  oeil: `<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0112 6c5 0 9 6 9 6a16 16 0 01-2.6 3.2M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6c1.5 0 2.9-.5 4.1-1.2"/></svg>`,
+  partage: `<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 002 2h10a2 2 0 002-2v-5"/></svg>`,
+};
+const clavier = (cls) => `<div class="clavier">${[1,2,3,4,5,6,7,8,9].map(n => `<div class="touche">${n}</div>`).join("")}
+  <div class="touche">${I.effacer}</div><div class="touche">0</div><div class="touche ok">${I.ok}</div></div>`;
+
+/* =============== STYLE A : ÉPURÉ =============== */
+const A = {
+  accueil: `
+    <div class="ligne"><span class="logo">Bip</span><span style="display:flex;gap:6px"><span class="pill">FR</span><span class="pill">${I.son}</span></span></div>
+    <div style="display:flex;justify-content:center;margin:28px 0 10px">${bip("neutre", 130)}</div>
+    <p class="titre" style="text-align:center">Trouve le nombre<br>de Bip.</p>
+    <p class="muted" style="text-align:center;font-size:14px;margin:6px 0 0">En un minimum d'essais.</p>
+    <div class="grow"></div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="choix"><span style="color:var(--violet)">${I.robot}</span><div><b>Computer</b><span>Joue seul contre Bip</span></div><span class="fleche">${I.suite}</span></div>
+      <div class="choix"><span style="color:var(--violet)">${I.amis}</span><div><b>Friends</b><span>2 joueurs, 1 téléphone</span></div><span class="fleche">${I.suite}</span></div>
+    </div>`,
+  niveaux: `
+    <div class="ligne"><span>${I.retour}</span><span class="pill">Computer</span></div>
+    <p class="titre" style="margin-top:18px">Choisis ton<br>niveau</p>
+    <p class="muted" style="font-size:14px;margin:6px 0 18px">Plus la plage est grande, plus ton score impressionne.</p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="choix"><div><b>Facile</b><span>1 – 50 · Record : 4</span></div></div>
+      <div class="choix actif"><div><b>Moyen</b><span>1 – 100 · Record : 6</span></div><span class="fleche" style="color:var(--violet)">${I.ok}</span></div>
+      <div class="choix"><div><b>Difficile</b><span>1 – 1000 · Pas encore joué</span></div></div>
+    </div>
+    <div class="grow"></div>
+    <div class="btn btn-p">Commencer</div>`,
+  jeu: `
+    <div class="ligne"><span>${I.retour}</span><span class="pill">Moyen · 1–100</span><span class="pill">Essai 4</span></div>
+    <div style="display:flex;align-items:flex-end;gap:8px;margin:12px 0 4px">${bip("moqueur", 58)}<div class="bulle">42 ? Tu chauffes… à peine.</div></div>
+    <div class="gros-nombre" style="margin-top:8px">42</div>
+    <div class="indice" style="margin:8px 0 6px">${I.haut} Trop petit</div>
+    <div class="historique" style="margin-bottom:10px"><span class="h">50 ↓</span><span class="h">25 ↑</span><span class="h">37 ↑</span></div>
+    <div class="grow"></div>
+    ${clavier()}`,
+  victoire: `
+    <div class="ligne"><span>${I.retour}</span><span class="pill">Moyen · 1–100</span></div>
+    <div style="display:flex;justify-content:center;margin:18px 0 6px">${bip("fete", 120, true)}</div>
+    <p class="muted" style="text-align:center;font-size:13px;margin:0;text-transform:uppercase;letter-spacing:.08em;font-weight:600">Le nombre était 63</p>
+    <p class="titre" style="text-align:center;margin-top:4px">Trouvé en 6 essais</p>
+    <p class="muted" style="text-align:center;font-size:14px;margin:6px 0 16px">« Bon… OK. Bien joué. Ne t'habitue pas. »</p>
+    <div style="display:flex;gap:8px"><div class="stat"><b>Malin</b><span>Titre</span></div><div class="stat"><b>6</b><span>Record</span></div></div>
+    <div class="grow"></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><div class="btn btn-p">Rejouer</div><div class="btn btn-s">Défier un ami</div></div>`,
+  friends: `
+    <div class="ligne"><span>${I.retour}</span><span class="pill">Manche 2 / 3</span></div>
+    <div style="display:flex;gap:8px;margin:16px 0"><div class="stat"><b>1</b><span>Joueur 1</span></div><div class="stat" style="border-color:var(--violet)"><b>0</b><span>Joueur 2</span></div></div>
+    <p class="titre" style="font-size:22px">Joueur 2, choisis<br>ton nombre secret</p>
+    <p class="muted" style="font-size:14px;margin:6px 0 10px;display:flex;gap:6px;align-items:center">${I.oeil} Joueur 1, ne regarde pas.</p>
+    <div class="gros-nombre" style="letter-spacing:6px;color:#d1d5db">• • •</div>
+    <div class="grow"></div>
+    ${clavier()}`,
+};
+
+/* =============== STYLE B : LUDIQUE PREMIUM =============== */
+const B = {
+  accueil: `
+    <div class="ligne"><span class="logo">bip</span><span style="display:flex;gap:6px"><span class="pill">FR</span><span class="pill" style="color:var(--violet)">${I.son}</span></span></div>
+    <div style="display:flex;justify-content:center;margin:26px 0 6px">${bip("neutre", 150)}</div>
+    <div class="bulle" style="text-align:center;margin:0 10px">Je pense à un nombre. Tu ne le trouveras jamais.</div>
+    <div class="grow"></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="btn btn-v">Computer</div>
+      <div class="btn btn-s">Friends</div>
+    </div>`,
+  niveaux: `
+    <div class="ligne"><span style="color:#afafaf">${I.retour}</span><span class="pill">COMPUTER</span></div>
+    <p class="titre" style="margin:18px 0 16px">Choisis ton niveau</p>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="carte"><div class="medaille" style="background:#58cc02">50</div><div><b>Facile</b><span>Record : 4 essais</span></div></div>
+      <div class="carte actif"><div class="medaille" style="background:var(--violet)">100</div><div><b>Moyen</b><span>Record : 6 essais</span></div></div>
+      <div class="carte"><div class="medaille" style="background:#ff4b4b;font-size:12px">1000</div><div><b>Difficile</b><span>Pas encore joué</span></div></div>
+    </div>
+    <div class="grow"></div>
+    <div class="btn btn-v">Jouer</div>`,
+  jeu: `
+    <div class="ligne" style="gap:10px"><span style="color:#afafaf">${I.retour}</span><div class="progres grow"><i style="width:57%"></i></div><b style="color:var(--orange)">4</b></div>
+    <div style="display:flex;align-items:center;gap:8px;margin:16px 0 10px">${bip("moqueur", 80)}<div class="bulle">42 ? Tu chauffes… à peine.</div></div>
+    <div class="indice" style="background:#ddf4ff;color:#1899d6">Trop petit !</div>
+    <div style="display:flex;gap:6px;justify-content:center;margin:10px 0"><span class="h">50 ↓</span><span class="h">25 ↑</span><span class="h">37 ↑</span></div>
+    <div class="grow"></div>
+    <div class="champ">42</div>
+    <div class="btn btn-v" style="margin-top:12px">Valider</div>`,
+  victoire: `
+    <div style="display:flex;justify-content:center;margin:20px 0 4px">${bip("fete", 140, true)}</div>
+    <p class="titre" style="color:var(--orange)">Trouvé en 6 essais !</p>
+    <p class="muted" style="text-align:center;font-weight:800;margin:4px 0 16px">Le nombre était 63</p>
+    <div style="display:flex;gap:10px">
+      <div class="score-bloc" style="border-color:#ffc800"><b style="color:#ffc800">Malin</b><span class="muted" style="font-size:12px;font-weight:800">TITRE</span></div>
+      <div class="score-bloc" style="border-color:#58cc02"><b style="color:#58cc02">6</b><span class="muted" style="font-size:12px;font-weight:800">RECORD</span></div>
+    </div>
+    <div class="grow"></div>
+    <div style="display:flex;flex-direction:column;gap:12px"><div class="btn btn-v">Rejouer</div><div class="btn btn-s">Défier un ami</div></div>`,
+  friends: `
+    <div class="ligne"><span style="color:#afafaf">${I.retour}</span><span class="pill">MANCHE 2 / 3</span></div>
+    <div style="display:flex;gap:10px;margin:16px 0 14px">
+      <div class="score-bloc"><b style="color:var(--violet)">1</b><span class="muted" style="font-size:12px;font-weight:800">JOUEUR 1</span></div>
+      <div class="score-bloc" style="border-color:#1cb0f6"><b style="color:#1cb0f6">0</b><span class="muted" style="font-size:12px;font-weight:800">JOUEUR 2</span></div>
+    </div>
+    <div style="display:flex;justify-content:center">${bip("cache", 92)}</div>
+    <p class="titre" style="font-size:20px;margin-top:6px">Joueur 2, cache ton nombre</p>
+    <p class="muted" style="text-align:center;font-weight:800;margin:4px 0 12px">Joueur 1, retourne-toi !</p>
+    <div class="grow"></div>
+    <div class="champ" style="letter-spacing:8px;color:#afafaf">•••</div>
+    <div class="btn btn-c" style="margin-top:12px">Cacher et passer</div>`,
+};
+
+/* =============== STYLE C : MODERNE =============== */
+const C = {
+  accueil: `
+    <div class="bandeau" style="padding-bottom:44px">
+      <div class="ligne"><span class="logo">Bip</span><span style="display:flex;gap:6px"><span class="pill-b">FR</span><span class="pill-b">${I.son}</span></span></div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:18px">
+        ${bip("neutre", 110)}
+        <div><p class="titre">Salut.</p><p class="muted" style="margin:4px 0 0;font-size:14px;line-height:1.4">J'ai un nombre en tête. À toi de le trouver.</p></div>
+      </div>
+    </div>
+    <div class="feuille">
+      <p style="margin:4px 0 0;font-weight:700;font-size:13px;color:#6f6a85;text-transform:uppercase;letter-spacing:.06em">Mode de jeu</p>
+      <div class="carte"><div class="pastille" style="background:var(--violet-clair);color:var(--violet)">${I.robot}</div><div><b>Computer</b><span>Joue seul contre Bip</span></div><span style="margin-left:auto;color:#b5b0c7">${I.suite}</span></div>
+      <div class="carte"><div class="pastille" style="background:#e6f7fd;color:#0f8fbf">${I.amis}</div><div><b>Friends</b><span>2 joueurs, 1 téléphone</span></div><span style="margin-left:auto;color:#b5b0c7">${I.suite}</span></div>
+      <div class="grow"></div>
+      <div class="ligne" style="font-size:13px;color:#6f6a85"><span>Meilleur score</span><b style="color:#1d1b2c">6 essais · Moyen</b></div>
+    </div>`,
+  niveaux: `
+    <div class="bandeau">
+      <div class="ligne"><span>${I.retour}</span><span class="pill-b">Computer</span></div>
+      <p class="titre" style="margin-top:16px">Choisis ton niveau</p>
+    </div>
+    <div class="feuille">
+      <div class="carte"><div class="pastille" style="background:#e9f9ee;color:var(--vert)">50</div><div><b>Facile</b><span>Record : 4 essais</span></div></div>
+      <div class="carte actif"><div class="pastille" style="background:var(--violet-clair);color:var(--violet)">100</div><div><b>Moyen</b><span>Record : 6 essais</span></div></div>
+      <div class="carte"><div class="pastille" style="background:#fff1e6;color:#e27a00;font-size:13px">1000</div><div><b>Difficile</b><span>Pas encore joué</span></div></div>
+      <div class="grow"></div>
+      <div class="btn btn-v">Commencer</div>
+    </div>`,
+  jeu: `
+    <div class="bandeau" style="padding-bottom:32px">
+      <div class="ligne"><span>${I.retour}</span><span class="pill-b">Moyen · 1–100</span><span class="pill-b">Essai 4</span></div>
+      <div style="display:flex;align-items:flex-end;gap:6px;margin-top:10px">${bip("moqueur", 64)}<div class="bulle-b">42 ? Tu chauffes… à peine.</div></div>
+    </div>
+    <div class="feuille" style="gap:10px">
+      <div class="afficheur"><span class="n">42</span><span class="tag" style="background:#e6f7fd;color:#0f8fbf">${I.haut} Trop petit</span></div>
+      <div style="display:flex;gap:6px"><span class="tag" style="background:#f3f1f8;color:#6f6a85">50 ↓</span><span class="tag" style="background:#f3f1f8;color:#6f6a85">25 ↑</span><span class="tag" style="background:#f3f1f8;color:#6f6a85">37 ↑</span></div>
+      <div class="grow"></div>
+      ${clavier()}
+    </div>`,
+  victoire: `
+    <div class="bandeau" style="text-align:center;padding-bottom:40px">
+      <div style="display:flex;justify-content:center">${bip("fete", 120, true)}</div>
+      <p class="titre" style="margin-top:4px">Trouvé en 6 essais</p>
+      <p class="muted" style="margin:4px 0 0;font-size:14px">Le nombre était 63</p>
+    </div>
+    <div class="feuille">
+      <div class="carte" style="justify-content:space-between"><div><span>Titre</span><b>Malin</b></div><div style="text-align:right"><span>Record</span><b>6 essais</b></div></div>
+      <p style="margin:0;font-size:14px;color:#6f6a85;text-align:center">« Bon… OK. Bien joué. Ne t'habitue pas. »</p>
+      <div class="grow"></div>
+      <div class="btn btn-v">Rejouer</div>
+      <div class="btn btn-s" style="display:flex;justify-content:center;gap:8px;align-items:center">${I.partage} Défier un ami</div>
+    </div>`,
+  friends: `
+    <div class="bandeau">
+      <div class="ligne"><span>${I.retour}</span><span class="pill-b">Manche 2 / 3</span></div>
+      <div class="ligne" style="margin-top:16px;justify-content:space-around;text-align:center">
+        <div><div style="font-size:34px;font-weight:800">1</div><div class="muted" style="font-size:12px">Joueur 1</div></div>
+        <div class="muted" style="font-size:20px">–</div>
+        <div><div style="font-size:34px;font-weight:800">0</div><div class="muted" style="font-size:12px">Joueur 2</div></div>
+      </div>
+    </div>
+    <div class="feuille" style="gap:10px">
+      <p class="titre" style="font-size:19px">Joueur 2, choisis ton nombre</p>
+      <p style="margin:0;font-size:13px;color:#6f6a85;display:flex;gap:6px;align-items:center">${I.oeil} Joueur 1 ne doit pas regarder</p>
+      <div class="segment"><div>1–50</div><div class="on">1–100</div><div>1–1000</div></div>
+      <div class="afficheur"><span class="n" style="letter-spacing:6px;color:#c9c4d9">•••</span><span class="tag" style="background:var(--violet-clair);color:var(--violet)">Caché</span></div>
+      <div class="grow"></div>
+      ${clavier()}
+    </div>`,
+};
+
+/* ---------- Assemblage de la page ---------- */
+const STYLES = [
+  { cle: "A", nom: "A · Épuré", desc: "Sobre et sérieux, inspiré des apps Apple : beaucoup de blanc, texte noir, le violet seulement pour l'essentiel. Clavier intégré (le clavier du téléphone ne cache plus l'écran). Bip reste discret.", ecrans: A },
+  { cle: "B", nom: "B · Ludique premium", desc: "L'énergie d'un jeu mobile : gros boutons en relief, cartes arrondies, couleurs vives, barre de progression. Bip est grand et au centre. Le plus « fun ».", ecrans: B },
+  { cle: "C", nom: "C · Moderne", desc: "Un bandeau violet en haut avec Bip, une feuille blanche en dessous, des cartes avec ombres douces. Le look des apps récentes (banque, sport). Équilibre entre sérieux et sympa.", ecrans: C },
+];
+const NOMS = { accueil: "1. Accueil", niveaux: "2. Niveaux", jeu: "3. Jeu", victoire: "4. Victoire", friends: "5. Friends" };
+
+document.getElementById("styles").innerHTML = STYLES.map(s => `
+  <section class="style-bloc">
+    <h2>${s.nom}</h2>
+    <p class="desc">${s.desc}</p>
+    <div class="rangee">
+      ${Object.keys(NOMS).map(k => `
+        <div class="tel-bloc">
+          <p class="tel-nom">${NOMS[k]}</p>
+          <div class="tel ${s.cle}"><div class="contenu">${s.ecrans[k]}</div></div>
+        </div>`).join("")}
+    </div>
+  </section>`).join("");
+</script>
+</body>
+</html>
