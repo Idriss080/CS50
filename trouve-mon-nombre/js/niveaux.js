@@ -1,79 +1,58 @@
 /*
- * ÉTAPE 2 — NIVEAUX, TITRES ET MEILLEUR SCORE
- * ===========================================
+ * NIVEAUX, TITRES ET MEILLEUR SCORE
+ * =================================
+ * Les noms affichés ("Facile", "Easy", "简单") sont dans i18n.js :
+ * ici on ne garde que des identifiants et des nombres.
  */
 
 /*
- * Les niveaux de difficulté.
- * `optimal` = le nombre d'essais qui suffit TOUJOURS si on joue parfaitement
- * (recherche dichotomique : on vise toujours le milieu de ce qui reste).
- * À chaque essai, la plage est coupée en deux, donc :
- *   1-50   -> 6 essais  (2^6  = 64   >= 50)
- *   1-100  -> 7 essais  (2^7  = 128  >= 100)
- *   1-1000 -> 10 essais (2^10 = 1024 >= 1000)
- * On s'en sert pour donner des titres justes selon le niveau.
+ * `optimal` = essais qui suffisent toujours avec la meilleure stratégie.
+ * (tests/jeu.test.js vérifie que c'est égal à essaisOptimaux(min, max))
  */
 const NIVEAUX = {
-  facile:    { id: "facile",    nom: "Facile",    min: 1, max: 50,   optimal: 6,  emoji: "🌱" },
-  moyen:     { id: "moyen",     nom: "Moyen",     min: 1, max: 100,  optimal: 7,  emoji: "⚡" },
-  difficile: { id: "difficile", nom: "Difficile", min: 1, max: 1000, optimal: 10, emoji: "🔥" },
+  facile:    { id: "facile",    min: 1, max: 50,   optimal: 6 },
+  moyen:     { id: "moyen",     min: 1, max: 100,  optimal: 7 },
+  difficile: { id: "difficile", min: 1, max: 1000, optimal: 10 },
 };
 
 /**
- * Donne un titre selon le score ET le niveau.
- * Trouver en 5 essais sur 1-1000, c'est exceptionnel ; sur 1-50, c'est
- * normal. Les seuils sont donc calculés à partir de `optimal` :
- *   - Légende : au plus la moitié de l'optimal (il faut de la chance + du talent)
- *   - Malin   : au plus l'optimal (tu as joué comme un pro de la dichotomie)
- *   - sinon   : Persévérant (et c'est très bien aussi !)
+ * Titre selon le score ET la taille de la plage. Renvoie une clé de
+ * traduction : "legende", "malin" ou "perseverant".
+ *   - Légende     : au plus la moitié de l'optimal
+ *   - Malin       : au plus l'optimal
+ *   - Persévérant : au-delà
  */
-function titrePour(essais, niveau) {
-  if (essais <= Math.floor(niveau.optimal / 2)) {
-    return { nom: "Légende", emoji: "👑" };
-  }
-  if (essais <= niveau.optimal) {
-    return { nom: "Malin", emoji: "🧠" };
-  }
-  return { nom: "Persévérant", emoji: "😅" };
+function titrePour(essais, optimal) {
+  if (essais <= Math.floor(optimal / 2)) return "legende";
+  if (essais <= optimal) return "malin";
+  return "perseverant";
 }
 
 /*
- * MEILLEUR SCORE (stockage local)
- * -------------------------------
- * localStorage est un petit "carnet" du navigateur : on y range du texte
- * sous une clé, et il reste là même après avoir fermé l'onglet.
- * Une clé par niveau : "tmn-record-facile", "tmn-record-moyen", ...
- *
- * On entoure chaque accès d'un try/catch car localStorage peut être
- * bloqué (navigation privée sur certains téléphones). Dans ce cas, le jeu
- * marche quand même, il ne retient juste pas le record.
+ * MEILLEUR SCORE, mémorisé dans le navigateur (localStorage).
+ * try/catch : le stockage peut être bloqué (navigation privée) ;
+ * le jeu marche quand même, il ne retient juste pas le record.
  */
-const PREFIXE_CLE = "tmn-record-";
+const PREFIXE_CLE = "bip-record-";
 
-/** Renvoie le record du niveau (un nombre), ou null s'il n'y en a pas. */
+/** Record du niveau (un nombre), ou null s'il n'y en a pas. */
 function lireRecord(niveauId) {
   try {
-    const texte = localStorage.getItem(PREFIXE_CLE + niveauId);
-    const valeur = parseInt(texte, 10); // "4" -> 4, null -> NaN
+    const valeur = parseInt(localStorage.getItem(PREFIXE_CLE + niveauId), 10);
     return Number.isNaN(valeur) ? null : valeur;
   } catch (e) {
     return null;
   }
 }
 
-/**
- * Enregistre le score s'il bat le record (moins d'essais = mieux).
- * Renvoie true si c'est un nouveau record.
- */
+/** Enregistre le score s'il bat le record. Renvoie true si nouveau record. */
 function enregistrerScore(niveauId, essais) {
   const record = lireRecord(niveauId);
-  if (record !== null && essais >= record) {
-    return false; // pas mieux que l'ancien record
-  }
+  if (record !== null && essais >= record) return false;
   try {
     localStorage.setItem(PREFIXE_CLE + niveauId, String(essais));
   } catch (e) {
-    // stockage indisponible : on ignore, le jeu continue
+    // stockage indisponible : on ignore
   }
   return true;
 }

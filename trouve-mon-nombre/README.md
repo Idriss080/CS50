@@ -1,31 +1,41 @@
-# Trouve mon nombre 🎯
+# Bip
 
-Jeu web mobile-first : trouve le nombre secret en un minimum d'essais.
+Jeu mobile : trouve le nombre secret de Bip, le robot moqueur, en un minimum d'essais.
 Né d'un exercice de boucles en C (voir `prototype/devine.c`, version corrigée).
 
-## Lancer le jeu
-Ouvre `index.html` dans un navigateur. Pas d'installation ni de serveur.
-Pour le partager par lien : publie le dossier sur GitHub Pages, Netlify ou Vercel (gratuits).
+- **Computer** : seul contre Bip, 3 niveaux (1-50, 1-100, 1-1000), record par niveau.
+- **Friends** : 2 joueurs sur un téléphone, 3 manches. Chacun cache un nombre et cherche
+  celui de l'autre ; le moins d'essais gagne la manche.
+- Français, anglais, chinois (langue du téléphone par défaut).
+- Bip commente tes coups (désactivable dans les réglages), sons générés par le code,
+  vibrations sur Android, installable sur l'écran d'accueil.
 
-## Lancer les tests
+## Lancer
+Ouvre `index.html` dans un navigateur. Aucune installation.
+En ligne : https://idriss080.github.io/CS50/trouve-mon-nombre/
+
+## Tests
 ```bash
 node tests/jeu.test.js
 ```
 
-## Organisation du code (dans l'ordre des étapes)
-| Étape | Fichier | Rôle |
-|---|---|---|
-| 1. Logique | `js/jeu.js` | nombre aléatoire, essais, trop petit / trop grand |
-| 2. Niveaux & records | `js/niveaux.js` | les 3 niveaux, titres, meilleur score (localStorage) |
-| 3. Interface | `index.html`, `style.css`, `js/app.js` | les 3 écrans et les boutons |
-| 4. Partage | `js/partage.js` | message « Bats-moi ! » (partage natif ou copie) |
+## Organisation du code
+| Fichier | Rôle |
+|---|---|
+| `js/jeu.js` | règles d'une partie : essais, trop petit / trop grand, coups bizarres |
+| `js/niveaux.js` | niveaux, titres, meilleurs scores |
+| `js/amis.js` | règles du mode Friends : tours, manches, score |
+| `js/i18n.js` | tous les textes et les répliques de Bip, en 3 langues |
+| `js/bip.js` | dessin de Bip et de ses expressions |
+| `js/sons.js` | sons et vibrations |
+| `js/partage.js` | message « Tu fais mieux ? » |
+| `js/app.js` | relie tout à la page : écrans, clavier, boutons |
+| `index.html`, `style.css` | les écrans et leur style |
+| `mascotte/` | planches de design (Bip, couleurs, propositions d'interface) |
 
-Règle d'or : `jeu.js` et `niveaux.js` ne touchent jamais à la page ;
-seul `app.js` lit/écrit le HTML. C'est ce qui rend la logique testable.
+Règle d'or : seul `app.js` touche à la page. Les autres fichiers de logique
+ne font que calculer, ce qui permet de les tester sans navigateur.
 
-## Choix faits pendant le développement
-- **Le bug du compteur est corrigé** : l'essai est compté juste après la saisie.
-- **Une saisie invalide (hors plage, vide, décimale) ne coûte pas d'essai.**
-- **Les titres dépendent du niveau** : 7 essais sur 1-100 est un très bon score
-  (c'est le maximum avec la stratégie parfaite), alors que 3 sur 1-1000 est quasi
-  impossible. Seuils : Légende ≤ moitié de l'optimal, Malin ≤ optimal, sinon Persévérant.
+## Ajouter une réplique ou une langue
+Tout est dans `js/i18n.js`. Les listes entre crochets sont tirées au hasard.
+Les tests vérifient que chaque langue a bien toutes les clés.

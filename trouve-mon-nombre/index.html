@@ -2,98 +2,261 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <!-- Indispensable pour le mobile : la page prend la largeur de l'écran -->
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Trouve mon nombre</title>
-  <meta name="description" content="Devine le nombre secret en un minimum d'essais. Bats tes amis !">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bip</title>
+  <meta name="description" content="Trouve le nombre secret de Bip en un minimum d'essais. Défie tes amis !">
+  <meta name="theme-color" content="#6c3cf0">
+
+  <!-- "Ajouter à l'écran d'accueil" : icône et ouverture en plein écran -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icones/icone-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icones/icone-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Bip">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!--
-    ÉTAPE 3 — INTERFACE
-    L'app a 3 "écrans" dans une seule page HTML. On en affiche un seul à
-    la fois en ajoutant/retirant l'attribut `hidden` (voir app.js).
-  -->
-  <main class="app">
+<!--
+  L'app est une seule page avec plusieurs "écrans" (<section class="ecran">).
+  app.js en affiche un seul à la fois (attribut hidden).
+  Chaque écran = un bandeau violet en haut + une feuille blanche en dessous.
+  Les textes viennent de i18n.js grâce à l'attribut data-t.
+-->
+<div class="app">
 
-    <!-- ÉCRAN 1 : choix du niveau -->
-    <section id="ecran-niveaux" class="ecran">
-      <h1 class="logo">Trouve<br>mon nombre <span aria-hidden="true">🎯</span></h1>
-      <p class="sous-titre">Devine le nombre secret.<br>Moins d'essais = meilleur score.</p>
-
-      <div class="liste-niveaux">
-        <!-- data-niveau : app.js lit cette valeur pour savoir quel niveau lancer -->
-        <button class="carte-niveau" data-niveau="facile">
-          <span class="emoji">🌱</span>
-          <span class="nom">Facile</span>
-          <span class="plage">1 – 50</span>
-          <span class="record" data-record="facile"></span>
-        </button>
-        <button class="carte-niveau" data-niveau="moyen">
-          <span class="emoji">⚡</span>
-          <span class="nom">Moyen</span>
-          <span class="plage">1 – 100</span>
-          <span class="record" data-record="moyen"></span>
-        </button>
-        <button class="carte-niveau" data-niveau="difficile">
-          <span class="emoji">🔥</span>
-          <span class="nom">Difficile</span>
-          <span class="plage">1 – 1000</span>
-          <span class="record" data-record="difficile"></span>
-        </button>
+  <!-- ================= ACCUEIL ================= -->
+  <section class="ecran" id="e-accueil">
+    <header class="bandeau bandeau-grand">
+      <div class="ligne">
+        <span class="logo">Bip</span>
+        <div class="boutons-haut">
+          <button class="pill-b" data-action="reglages" aria-label="Réglages"><span class="code-langue">FR</span></button>
+          <button class="pill-b btn-son" data-action="son" aria-label="Son">
+            <svg class="icone icone-son" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path class="ondes" d="M15.5 8.5a5 5 0 010 7"/><path class="barre-muet" d="M16 9l5 6M21 9l-5 6"/></svg>
+          </button>
+        </div>
       </div>
-    </section>
-
-    <!-- ÉCRAN 2 : la partie -->
-    <section id="ecran-jeu" class="ecran" hidden>
-      <header class="barre">
-        <button id="btn-retour" class="btn-lien" aria-label="Changer de niveau">← Niveaux</button>
-        <span id="badge-niveau" class="badge"></span>
-      </header>
-
-      <p id="consigne" class="consigne"></p>
-
-      <!-- aria-live : les lecteurs d'écran annoncent l'indice à chaque changement -->
-      <div id="indice" class="indice" aria-live="polite">🤔 À toi de jouer !</div>
-
-      <div class="compteur">
-        Essais : <strong id="nb-essais">0</strong>
-        <span id="record-jeu" class="record-jeu"></span>
+      <div class="presentation">
+        <div class="bip-cadre bip-moyen" id="accueil-bip"></div>
+        <div>
+          <h1 class="titre" data-t="accueil.salut"></h1>
+          <p class="muted" data-t="accueil.intro"></p>
+        </div>
       </div>
-
-      <!-- Un <form> permet de valider avec la touche Entrée du clavier.
-           novalidate : on affiche nos propres messages d'erreur (app.js). -->
-      <form id="formulaire" class="formulaire" autocomplete="off" novalidate>
-        <!-- inputmode="numeric" : affiche le pavé numérique sur téléphone -->
-        <input id="saisie" type="number" inputmode="numeric" class="saisie"
-               placeholder="Ton nombre" aria-label="Ton nombre" required>
-        <button type="submit" class="btn btn-principal">Valider</button>
-      </form>
-
-      <ul id="historique" class="historique" aria-label="Tes essais"></ul>
-    </section>
-
-    <!-- ÉCRAN 3 : victoire -->
-    <section id="ecran-victoire" class="ecran" hidden>
-      <div id="titre-emoji" class="titre-emoji">🧠</div>
-      <h2 id="victoire-message" class="victoire-message"></h2>
-      <p id="victoire-titre" class="victoire-titre"></p>
-      <p id="victoire-record" class="victoire-record"></p>
-
-      <div class="actions">
-        <button id="btn-rejouer" class="btn btn-principal">Rejouer 🔁</button>
-        <button id="btn-partager" class="btn btn-secondaire">Défier un ami 📤</button>
-        <button id="btn-niveaux" class="btn-lien">Changer de niveau</button>
+    </header>
+    <div class="feuille">
+      <p class="surtitre" data-t="accueil.mode"></p>
+      <button class="carte" data-action="computer">
+        <span class="pastille pastille-violet">
+          <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 7V3"/><circle cx="9" cy="13" r="1.3" fill="currentColor"/><circle cx="15" cy="13" r="1.3" fill="currentColor"/></svg>
+        </span>
+        <span class="carte-texte"><b data-t="accueil.computer"></b><span data-t="accueil.computerDesc"></span></span>
+        <svg class="icone chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <button class="carte" data-action="friends">
+        <span class="pastille pastille-bleu">
+          <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5.5"/></svg>
+        </span>
+        <span class="carte-texte"><b data-t="accueil.friends"></b><span data-t="accueil.friendsDesc"></span></span>
+        <svg class="icone chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <div class="espace"></div>
+      <div class="ligne pied">
+        <span data-t="accueil.meilleur"></span>
+        <b id="accueil-meilleur"></b>
       </div>
-      <p id="info-partage" class="info-partage" aria-live="polite"></p>
-    </section>
+    </div>
+  </section>
 
-  </main>
+  <!-- ================= NIVEAUX (Computer) ================= -->
+  <section class="ecran" id="e-niveaux" hidden>
+    <header class="bandeau">
+      <div class="ligne">
+        <button class="btn-retour" data-action="accueil" aria-label="Retour">
+          <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span class="pill-b">Computer</span>
+      </div>
+      <h1 class="titre titre-ecran" data-t="niveaux.titre"></h1>
+    </header>
+    <div class="feuille">
+      <button class="carte carte-niveau" data-niveau="facile">
+        <span class="pastille pastille-vert">50</span>
+        <span class="carte-texte"><b data-t="niveau.facile"></b><span class="record" data-record="facile"></span></span>
+      </button>
+      <button class="carte carte-niveau" data-niveau="moyen">
+        <span class="pastille pastille-violet">100</span>
+        <span class="carte-texte"><b data-t="niveau.moyen"></b><span class="record" data-record="moyen"></span></span>
+      </button>
+      <button class="carte carte-niveau" data-niveau="difficile">
+        <span class="pastille pastille-orange petit-texte">1000</span>
+        <span class="carte-texte"><b data-t="niveau.difficile"></b><span class="record" data-record="difficile"></span></span>
+      </button>
+      <div class="espace"></div>
+      <button class="btn btn-principal" data-action="commencer" data-t="commencer"></button>
+    </div>
+  </section>
 
-  <!-- L'ordre compte : app.js utilise les fonctions des 3 fichiers précédents -->
-  <script src="js/jeu.js"></script>
-  <script src="js/niveaux.js"></script>
-  <script src="js/partage.js"></script>
-  <script src="js/app.js"></script>
+  <!-- ================= JEU (Computer et Friends) ================= -->
+  <section class="ecran" id="e-jeu" hidden>
+    <header class="bandeau">
+      <div class="ligne">
+        <button class="btn-retour" data-action="quitter-jeu" aria-label="Retour">
+          <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span class="pill-b" id="jeu-contexte"></span>
+        <span class="pill-b" id="jeu-essai"></span>
+      </div>
+      <div class="bip-dialogue">
+        <div class="bip-cadre bip-petit" id="jeu-bip"></div>
+        <p class="bulle" id="jeu-bulle" aria-live="polite"></p>
+      </div>
+    </header>
+    <div class="feuille">
+      <div class="afficheur" id="jeu-afficheur">
+        <span class="nombre" id="jeu-saisie"></span>
+        <span class="tag" id="jeu-indice" hidden></span>
+      </div>
+      <ul class="historique" id="jeu-historique" aria-label="Essais"></ul>
+      <div class="espace"></div>
+      <div class="clavier" data-clavier="jeu"></div>
+    </div>
+  </section>
+
+  <!-- ================= VICTOIRE (Computer) ================= -->
+  <section class="ecran" id="e-victoire" hidden>
+    <header class="bandeau bandeau-centre">
+      <div class="bip-cadre bip-grand" id="victoire-bip"></div>
+      <h1 class="titre" id="victoire-titre"></h1>
+      <p class="muted" id="victoire-etait"></p>
+    </header>
+    <div class="feuille">
+      <div class="carte carte-stats">
+        <div><span data-t="victoire.titreLabel"></span><b id="victoire-nom-titre"></b></div>
+        <div class="droite"><span data-t="victoire.record"></span><b id="victoire-record"></b></div>
+      </div>
+      <p class="citation" id="victoire-commentaire"></p>
+      <p class="tag tag-vert centre" id="victoire-nouveau" data-t="victoire.nouveauRecord" hidden></p>
+      <div class="espace"></div>
+      <button class="btn btn-principal" data-action="rejouer" data-t="rejouer"></button>
+      <button class="btn btn-secondaire" data-action="partager">
+        <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 002 2h10a2 2 0 002-2v-5"/></svg>
+        <span data-t="defier"></span>
+      </button>
+      <button class="btn-lien" data-action="niveaux" data-t="changerNiveau"></button>
+      <p class="info" id="victoire-info" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- ================= FRIENDS : choix de la plage ================= -->
+  <section class="ecran" id="e-amis-plage" hidden>
+    <header class="bandeau">
+      <div class="ligne">
+        <button class="btn-retour" data-action="accueil" aria-label="Retour">
+          <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span class="pill-b">Friends</span>
+      </div>
+      <h1 class="titre titre-ecran" data-t="amis.plageTitre"></h1>
+    </header>
+    <div class="feuille">
+      <div class="segment" role="radiogroup">
+        <button data-plage="50" role="radio">1–50</button>
+        <button data-plage="100" role="radio">1–100</button>
+        <button data-plage="1000" role="radio">1–1000</button>
+      </div>
+      <p class="texte-doux" data-t="amis.regles"></p>
+      <div class="espace"></div>
+      <button class="btn btn-principal" data-action="lancer-match" data-t="amis.lancer"></button>
+    </div>
+  </section>
+
+  <!-- ================= FRIENDS : un joueur cache son nombre ================= -->
+  <section class="ecran" id="e-amis-cache" hidden>
+    <header class="bandeau">
+      <div class="ligne">
+        <button class="btn-retour" data-action="accueil" aria-label="Retour">
+          <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span class="pill-b" id="cache-manche"></span>
+      </div>
+      <div class="tableau-score">
+        <div><b id="cache-score-1">0</b><span data-t-joueur="1"></span></div>
+        <span class="tiret">–</span>
+        <div><b id="cache-score-2">0</b><span data-t-joueur="2"></span></div>
+      </div>
+    </header>
+    <div class="feuille">
+      <h2 class="titre-feuille" id="cache-titre"></h2>
+      <p class="texte-doux avec-icone">
+        <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0112 6c5 0 9 6 9 6a16 16 0 01-2.6 3.2M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6c1.5 0 2.9-.5 4.1-1.2"/></svg>
+        <span id="cache-aide"></span>
+      </p>
+      <div class="afficheur" id="cache-afficheur">
+        <span class="nombre points" id="cache-saisie"></span>
+        <span class="tag tag-violet" data-t="amis.cache"></span>
+      </div>
+      <p class="erreur" id="cache-erreur" aria-live="polite"></p>
+      <div class="espace"></div>
+      <div class="clavier" data-clavier="cache"></div>
+    </div>
+  </section>
+
+  <!-- ================= FRIENDS : écran générique (passer le téléphone, résultats) ================= -->
+  <section class="ecran" id="e-amis-message" hidden>
+    <header class="bandeau bandeau-centre">
+      <div class="bip-cadre bip-grand" id="message-bip"></div>
+      <h1 class="titre" id="message-titre"></h1>
+      <p class="muted" id="message-texte"></p>
+    </header>
+    <div class="feuille">
+      <div class="carte carte-score" id="message-score">
+        <div><b id="message-score-1">0</b><span data-t-joueur="1"></span></div>
+        <span class="tiret">–</span>
+        <div><b id="message-score-2">0</b><span data-t-joueur="2"></span></div>
+      </div>
+      <div class="espace"></div>
+      <button class="btn btn-principal" id="message-bouton"></button>
+      <button class="btn btn-secondaire" id="message-bouton-2" hidden></button>
+    </div>
+  </section>
+
+</div>
+
+<!-- ================= RÉGLAGES (fenêtre par-dessus) ================= -->
+<div class="voile" id="reglages" hidden>
+  <div class="modale" role="dialog" aria-modal="true" aria-labelledby="reglages-titre">
+    <h2 class="titre-feuille" id="reglages-titre" data-t="reglages.titre"></h2>
+
+    <p class="surtitre" data-t="reglages.langue"></p>
+    <div class="segment" id="choix-langue"></div>
+
+    <label class="interrupteur">
+      <span><b data-t="reglages.son"></b></span>
+      <input type="checkbox" id="opt-son">
+      <span class="glissiere" aria-hidden="true"></span>
+    </label>
+    <label class="interrupteur">
+      <span><b data-t="reglages.piquant"></b><small data-t="reglages.piquantDesc"></small></span>
+      <input type="checkbox" id="opt-piquant">
+      <span class="glissiere" aria-hidden="true"></span>
+    </label>
+
+    <button class="btn btn-principal" data-action="fermer-reglages" data-t="reglages.fermer"></button>
+  </div>
+</div>
+
+<!-- L'ordre compte : app.js utilise tout ce qui est défini avant lui -->
+<script src="js/i18n.js"></script>
+<script src="js/bip.js"></script>
+<script src="js/sons.js"></script>
+<script src="js/jeu.js"></script>
+<script src="js/niveaux.js"></script>
+<script src="js/amis.js"></script>
+<script src="js/partage.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

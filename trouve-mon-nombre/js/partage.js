@@ -1,43 +1,37 @@
 /*
- * ÉTAPE 4 — PARTAGE
- * =================
- * Le levier viral : après une victoire, un bouton génère un message
- * prêt à envoyer ("J'ai trouvé en 4 essais sur Difficile 🔥 Bats-moi !").
+ * PARTAGE DU SCORE
+ * ================
+ * Le levier viral : après une victoire, un bouton envoie un message
+ * de défi. 1) menu de partage du téléphone (WhatsApp, WeChat...)
+ *           2) sinon, copie dans le presse-papiers.
  */
 
-/** Construit le texte à partager. */
-function messagePartage(essais, niveau, titre) {
-  const mot = essais === 1 ? "essai" : "essais"; // 1 essai, 2 essais
-  return (
-    `J'ai trouvé en ${essais} ${mot} sur ${niveau.nom} ` +
-    `(1-${niveau.max}) ${niveau.emoji} ${titre.nom} ${titre.emoji} Bats-moi !`
-  );
+/** Construit le message dans la langue du joueur. */
+function messagePartage(essais, niveauId, max, titreCle) {
+  return t("partage.message", {
+    essais: nbEssais(essais),
+    niveau: t("niveau." + niveauId),
+    max: max,
+    titre: t("titre." + titreCle),
+  });
 }
 
 /**
- * Partage le message. Deux méthodes, de la meilleure à la plus simple :
- *  1) navigator.share : ouvre le menu de partage natif du téléphone
- *     (WhatsApp, WeChat, Messenger...). Disponible surtout sur mobile.
- *  2) Sinon, on copie le texte dans le presse-papiers.
- * Renvoie (via une Promise) "partage", "annule", "copie" ou "echec".
- *
- * `async` / `await` : ces opérations prennent du temps (le joueur choisit
- * une app), donc on "attend" leur fin sans bloquer la page.
+ * Partage le texte. Renvoie "partage", "annule", "copie" ou "echec".
+ * `async` / `await` : on attend la fin de l'action sans bloquer la page.
  */
 async function partager(texte) {
-  const url = window.location.href;
+  // L'adresse de la page d'accueil du jeu (sans le "#..." éventuel).
+  const url = window.location.href.split("#")[0];
 
   if (navigator.share) {
     try {
       await navigator.share({ text: texte, url: url });
       return "partage";
     } catch (e) {
-      // Le joueur a fermé le menu : ce n'est pas une erreur grave.
-      if (e.name === "AbortError") return "annule";
-      // Sinon on tente la copie ci-dessous.
+      if (e.name === "AbortError") return "annule"; // menu fermé
     }
   }
-
   try {
     await navigator.clipboard.writeText(texte + " " + url);
     return "copie";

@@ -1,80 +1,103 @@
 /*
- * ÉTAPE 1 — LOGIQUE DU JEU
- * ========================
- * Ce fichier contient uniquement les règles du jeu, sans rien d'affichage.
- * C'est l'équivalent direct de ton prototype en C :
+ * LOGIQUE DU JEU (aucun affichage ici)
+ * ====================================
+ * C'est l'équivalent de ton prototype en C :
  *
  *   C (console)                     JavaScript (ici)
  *   ----------------------------    ---------------------------------
  *   int target = 41;           ->   partie.secret = nombreAleatoire(...)
  *   int counter = 0;           ->   partie.essais = 0
- *   scanf("%d", &input);       ->   le joueur tape dans le champ (app.js)
+ *   scanf("%d", &input);       ->   le joueur tape sur le clavier (app.js)
  *   if / else if / else        ->   fonction proposer()
  *   while (input != target)    ->   pas de boucle ! le navigateur appelle
- *                                   proposer() à chaque clic sur "Valider"
+ *                                   proposer() à chaque appui sur "Valider"
  *
- * Pourquoi séparer la logique de l'affichage ? Parce qu'on peut tester
- * les règles sans interface, et changer l'interface sans casser les règles.
+ * Séparer la logique de l'affichage permet de tester les règles sans
+ * interface (voir tests/jeu.test.js).
  */
 
-/**
- * Renvoie un entier aléatoire entre min et max (les deux inclus).
- * Math.random() donne un nombre à virgule dans [0, 1[.
- * On le multiplie par la taille de la plage, on arrondit vers le bas,
- * puis on décale de min.
- * Exemple avec min=1, max=100 : 0.734 * 100 = 73.4 -> 73 -> 73 + 1 = 74
- */
+/** Entier aléatoire entre min et max (inclus). */
 function nombreAleatoire(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
 /**
- * Crée une nouvelle partie. Une "partie" est un simple objet qui
- * regroupe tout l'état du jeu (comme une struct en C).
+ * Nombre d'essais qui suffit TOUJOURS avec la meilleure stratégie
+ * (viser le milieu à chaque fois = recherche dichotomique).
+ * Pour n nombres possibles : partie entière de log2(n), plus 1.
+ *   1-50 -> 6   ·   1-100 -> 7   ·   1-1000 -> 10
  */
+function essaisOptimaux(min, max) {
+  return Math.floor(Math.log2(max - min + 1)) + 1;
+}
+
+/** Crée une nouvelle partie (comme une struct en C). */
 function nouvellePartie(min, max) {
   return {
     min: min,
     max: max,
     secret: nombreAleatoire(min, max),
-    essais: 0,        // le score : nombre d'essais
-    historique: [],   // la liste des nombres proposés (pour l'affichage)
+    essais: 0,        // le score
+    historique: [],   // les nombres proposés
+    bas: min,         // ce que le joueur SAIT déjà : le secret est >= bas
+    haut: max,        //                               et <= haut
     terminee: false,
   };
 }
 
 /**
- * Le joueur propose un nombre. Renvoie un "résultat" parmi :
- *   "invalide"   -> pas un nombre entier, ou hors de la plage (non compté)
+ * À appeler AVANT proposer() : repère les coups "bizarres" pour que Bip
+ * puisse se moquer. Renvoie null si le coup est normal, sinon :
+ *   { type: "repete" }                      -> nombre déjà proposé
+ *   { type: "illogique", sens: "trop-petit" } -> on lui avait dit "trop petit"
+ *                                              et il propose encore plus bas
+ *   { type: "illogique", sens: "trop-grand" } -> l'inverse
+ */
+function analyserEssai(partie, nombre) {
+  if (partie.historique.includes(nombre)) {
+    return { type: "repete" };
+  }
+  if (nombre < partie.bas) {
+    return { type: "illogique", sens: "trop-petit" };
+  }
+  if (nombre > partie.haut) {
+    return { type: "illogique", sens: "trop-grand" };
+  }
+  return null;
+}
+
+/** Vrai si l'essai est très loin du secret (plus de 35 % de la plage). */
+function estLoin(partie, nombre) {
+  return Math.abs(nombre - partie.secret) > (partie.max - partie.min) * 0.35;
+}
+
+/**
+ * Le joueur propose un nombre. Renvoie :
+ *   "invalide"   -> pas un entier ou hors plage (l'essai n'est PAS compté)
  *   "trop-petit" -> le secret est plus grand
  *   "trop-grand" -> le secret est plus petit
  *   "gagne"      -> trouvé !
  *
- * IMPORTANT : correction du bug de ton prototype C.
- * En C, `counter++` était fait APRÈS l'affichage de "Bingo", donc une
- * victoire au 1er essai affichait 0. Ici on incrémente le compteur
- * JUSTE APRÈS avoir validé la saisie, AVANT de comparer.
+ * Correction du bug du prototype C : le compteur est incrémenté JUSTE
+ * APRÈS la saisie, AVANT la comparaison (en C, counter++ était trop tard).
  */
 function proposer(partie, nombre) {
-  // Une partie finie n'accepte plus d'essais.
   if (partie.terminee) {
     return "gagne";
   }
-
-  // Validation : un entier dans la plage. Une faute de frappe ne coûte
-  // pas d'essai au joueur (le jeu est "relax").
   if (!Number.isInteger(nombre) || nombre < partie.min || nombre > partie.max) {
     return "invalide";
   }
 
-  // 1) On compte l'essai tout de suite (c'est la correction du bug).
   partie.essais++;
   partie.historique.push(nombre);
 
-  // 2) Puis on compare, exactement comme ton if / else if / else en C.
   if (nombre < partie.secret) {
+    // Le joueur sait maintenant que le secret est au-dessus de ce nombre.
+    partie.bas = Math.max(partie.bas, nombre + 1);
     return "trop-petit";
   } else if (nombre > partie.secret) {
+    partie.haut = Math.min(partie.haut, nombre - 1);
     return "trop-grand";
   } else {
     partie.terminee = true;
@@ -82,11 +105,6 @@ function proposer(partie, nombre) {
   }
 }
 
-/*
- * Rend ces fonctions utilisables depuis Node.js (pour les tests dans
- * tests/jeu.test.js). Dans le navigateur, `module` n'existe pas, donc
- * ce bloc est simplement ignoré.
- */
 if (typeof module !== "undefined") {
-  module.exports = { nombreAleatoire, nouvellePartie, proposer };
+  module.exports = { nombreAleatoire, essaisOptimaux, nouvellePartie, analyserEssai, estLoin, proposer };
 }
