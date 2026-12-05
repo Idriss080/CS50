@@ -1,0 +1,211 @@
+/*
+ * STYLE — mobile-first
+ * On écrit d'abord le style pour un téléphone (écran étroit).
+ * La largeur est limitée à 420px pour que ça reste joli sur ordinateur.
+ */
+
+/* Variables de couleur : on les change à un seul endroit. */
+:root {
+  --fond: #fff7ec;
+  --carte: #ffffff;
+  --texte: #2a2140;
+  --texte-doux: #6b6385;
+  --violet: #6c3cf0;
+  --violet-fonce: #5427d6;
+  --rose: #ff4f8b;
+  --orange: #ff9f1c;
+  --bleu: #2ec4f0;
+  --vert: #22c55e;
+  --bordure: #eadff8;
+  --ombre: 0 6px 0 rgba(42, 33, 64, 0.12);
+}
+
+/* Mode sombre automatique si le téléphone est réglé en sombre. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fond: #17132a;
+    --carte: #241e3d;
+    --texte: #f5f1ff;
+    --texte-doux: #b3a9d4;
+    --bordure: #3a3160;
+    --ombre: 0 6px 0 rgba(0, 0, 0, 0.35);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
+
+.ecran { display: flex; flex-direction: column; gap: 16px; }
+/* `hidden` doit gagner contre `display: flex` ci-dessus. */
+.ecran[hidden] { display: none; }
+
+/* ---------- Écran 1 : niveaux ---------- */
+.logo {
+  margin: 24px 0 0;
+  font-size: 44px;
+  line-height: 1.05;
+  font-weight: 900;
+  letter-spacing: -1px;
+  background: linear-gradient(120deg, var(--violet), var(--rose) 60%, var(--orange));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.logo span { color: initial; }
+
+.sous-titre { margin: 0 0 8px; color: var(--texte-doux); font-size: 17px; line-height: 1.4; }
+
+.liste-niveaux { display: flex; flex-direction: column; gap: 14px; }
+
+.carte-niveau {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border: 2px solid var(--bordure);
+  border-radius: 20px;
+  background: var(--carte);
+  color: var(--texte);
+  box-shadow: var(--ombre);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.carte-niveau:active { transform: translateY(4px); box-shadow: none; }
+.carte-niveau .emoji { grid-row: 1 / 3; font-size: 36px; text-align: center; }
+.carte-niveau .nom { font-size: 20px; font-weight: 800; }
+.carte-niveau .plage { grid-row: 1 / 3; grid-column: 3; font-weight: 700; color: var(--violet); }
+.carte-niveau .record { font-size: 14px; color: var(--texte-doux); }
+@media (prefers-color-scheme: dark) { .carte-niveau .plage { color: #a98bff; } }
+
+/* ---------- Écran 2 : jeu ---------- */
+.barre { display: flex; justify-content: space-between; align-items: center; }
+.badge {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--carte);
+  border: 2px solid var(--bordure);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.consigne { margin: 8px 0 0; font-size: 18px; text-align: center; color: var(--texte-doux); }
+
+.indice {
+  min-height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--carte);
+  border: 2px solid var(--bordure);
+  font-size: 28px;
+  font-weight: 900;
+  text-align: center;
+}
+.indice-trop-petit { background: var(--bleu);   border-color: var(--bleu);   color: #06283a; }
+.indice-trop-grand { background: var(--orange); border-color: var(--orange); color: #3a2200; }
+.indice-invalide   { font-size: 17px; font-weight: 700; color: var(--rose); }
+
+/* Petit "rebond" à chaque nouvel indice. */
+.anim { animation: rebond 0.3s ease-out; }
+@keyframes rebond {
+  0% { transform: scale(0.92); }
+  60% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+/* Respecte les personnes qui ont désactivé les animations. */
+@media (prefers-reduced-motion: reduce) { .anim { animation: none; } }
+
+.compteur { text-align: center; font-size: 18px; }
+.compteur strong { font-size: 24px; color: var(--violet); }
+.record-jeu { color: var(--texte-doux); font-size: 15px; }
+
+.formulaire { display: flex; gap: 10px; }
+
+.saisie {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 2px solid var(--bordure);
+  border-radius: 16px;
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
+  font-size: 24px; /* >= 16px évite le zoom automatique sur iPhone */
+  font-weight: 700;
+}
+.saisie:focus { outline: none; border-color: var(--violet); }
+/* Cache les petites flèches du champ nombre. */
+.saisie::-webkit-outer-spin-button,
+.saisie::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.saisie { -moz-appearance: textfield; appearance: textfield; }
+
+.historique { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.puce {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  background: var(--carte);
+  border: 2px solid var(--bordure);
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+  padding: 16px 20px;
+  border: none;
+  border-radius: 16px;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--ombre);
+  transition: transform 0.1s;
+}
+.btn:active { transform: translateY(4px); box-shadow: none; }
+.btn-principal { background: var(--violet); color: #fff; }
+.btn-principal:hover { background: var(--violet-fonce); }
+.btn-secondaire { background: var(--rose); color: #fff; }
+
+.btn-lien {
+  padding: 8px 4px;
+  border: none;
+  background: none;
+  color: var(--texte-doux);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+
+/* ---------- Écran 3 : victoire ---------- */
+#ecran-victoire { text-align: center; padding-top: 32px; }
+.titre-emoji { font-size: 96px; line-height: 1; animation: rebond 0.5s ease-out; }
+.victoire-message { margin: 0; font-size: 28px; font-weight: 900; }
+.victoire-titre { margin: 0; font-size: 20px; font-weight: 700; color: var(--violet); }
+@media (prefers-color-scheme: dark) {
+  .victoire-titre, .compteur strong { color: #a98bff; }
+}
+.victoire-record { margin: 0; color: var(--texte-doux); font-size: 17px; }
+.actions { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.info-partage { min-height: 1.4em; color: var(--texte-doux); word-break: break-word; }

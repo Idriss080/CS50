@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <!-- Indispensable pour le mobile : la page prend la largeur de l'écran -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trouve mon nombre</title>
+  <meta name="description" content="Devine le nombre secret en un minimum d'essais. Bats tes amis !">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!--
+    ÉTAPE 3 — INTERFACE
+    L'app a 3 "écrans" dans une seule page HTML. On en affiche un seul à
+    la fois en ajoutant/retirant l'attribut `hidden` (voir app.js).
+  -->
+  <main class="app">
+
+    <!-- ÉCRAN 1 : choix du niveau -->
+    <section id="ecran-niveaux" class="ecran">
+      <h1 class="logo">Trouve<br>mon nombre <span aria-hidden="true">🎯</span></h1>
+      <p class="sous-titre">Devine le nombre secret.<br>Moins d'essais = meilleur score.</p>
+
+      <div class="liste-niveaux">
+        <!-- data-niveau : app.js lit cette valeur pour savoir quel niveau lancer -->
+        <button class="carte-niveau" data-niveau="facile">
+          <span class="emoji">🌱</span>
+          <span class="nom">Facile</span>
+          <span class="plage">1 – 50</span>
+          <span class="record" data-record="facile"></span>
+        </button>
+        <button class="carte-niveau" data-niveau="moyen">
+          <span class="emoji">⚡</span>
+          <span class="nom">Moyen</span>
+          <span class="plage">1 – 100</span>
+          <span class="record" data-record="moyen"></span>
+        </button>
+        <button class="carte-niveau" data-niveau="difficile">
+          <span class="emoji">🔥</span>
+          <span class="nom">Difficile</span>
+          <span class="plage">1 – 1000</span>
+          <span class="record" data-record="difficile"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ÉCRAN 2 : la partie -->
+    <section id="ecran-jeu" class="ecran" hidden>
+      <header class="barre">
+        <button id="btn-retour" class="btn-lien" aria-label="Changer de niveau">← Niveaux</button>
+        <span id="badge-niveau" class="badge"></span>
+      </header>
+
+      <p id="consigne" class="consigne"></p>
+
+      <!-- aria-live : les lecteurs d'écran annoncent l'indice à chaque changement -->
+      <div id="indice" class="indice" aria-live="polite">🤔 À toi de jouer !</div>
+
+      <div class="compteur">
+        Essais : <strong id="nb-essais">0</strong>
+        <span id="record-jeu" class="record-jeu"></span>
+      </div>
+
+      <!-- Un <form> permet de valider avec la touche Entrée du clavier.
+           novalidate : on affiche nos propres messages d'erreur (app.js). -->
+      <form id="formulaire" class="formulaire" autocomplete="off" novalidate>
+        <!-- inputmode="numeric" : affiche le pavé numérique sur téléphone -->
+        <input id="saisie" type="number" inputmode="numeric" class="saisie"
+               placeholder="Ton nombre" aria-label="Ton nombre" required>
+        <button type="submit" class="btn btn-principal">Valider</button>
+      </form>
+
+      <ul id="historique" class="historique" aria-label="Tes essais"></ul>
+    </section>
+
+    <!-- ÉCRAN 3 : victoire -->
+    <section id="ecran-victoire" class="ecran" hidden>
+      <div id="titre-emoji" class="titre-emoji">🧠</div>
+      <h2 id="victoire-message" class="victoire-message"></h2>
+      <p id="victoire-titre" class="victoire-titre"></p>
+      <p id="victoire-record" class="victoire-record"></p>
+
+      <div class="actions">
+        <button id="btn-rejouer" class="btn btn-principal">Rejouer 🔁</button>
+        <button id="btn-partager" class="btn btn-secondaire">Défier un ami 📤</button>
+        <button id="btn-niveaux" class="btn-lien">Changer de niveau</button>
+      </div>
+      <p id="info-partage" class="info-partage" aria-live="polite"></p>
+    </section>
+
+  </main>
+
+  <!-- L'ordre compte : app.js utilise les fonctions des 3 fichiers précédents -->
+  <script src="js/jeu.js"></script>
+  <script src="js/niveaux.js"></script>
+  <script src="js/partage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
